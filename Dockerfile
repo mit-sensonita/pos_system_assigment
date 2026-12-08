@@ -8,9 +8,16 @@ COPY . .
 
 RUN composer install --no-dev --optimize-autoloader --no-interaction \
  && cp .env.example .env \
- && php artisan key:generate --force
+ && php artisan key:generate --force \
+ && touch database/database.sqlite \
+ && php artisan migrate --force --seed
 
-EXPOSE 8080
-CMD touch database/database.sqlite \
- && php artisan migrate --force --seed \
- && php artisan serve --host=0.0.0.0 --port=${PORT:-8080}
+ENV APP_ENV=production \
+    APP_DEBUG=false \
+    LOG_CHANNEL=stderr \
+    SESSION_DRIVER=cookie \
+    CACHE_STORE=array \
+    QUEUE_CONNECTION=sync \
+    PORT=80
+
+CMD php artisan serve --host=0.0.0.0 --port=${PORT}
